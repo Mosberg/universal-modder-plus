@@ -1,0 +1,5 @@
+{"description": "BepInEx 5 plugin for a Unity Mono game (Managed/Assembly-CSharp.dll, no GameAssembly.dll)",
+ "loader": "BepInEx 5.4.x", "shared": ["AgentBridge.cs"],
+ "next": ["Set GameDir in __ModName__.csproj (or pass -p:GameDir=...) so Assembly-CSharp.dll resolves",
+          "dotnet build -c Release, then copy bin/Release/<tfm>/__ModName__.dll to <game>/BepInEx/plugins/__ModName__/",
+          "Check BepInEx/LogOutput.log for '__ModName__ loaded'"]}

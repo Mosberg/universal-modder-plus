@@ -1,0 +1,57 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "WinDrive",
+  "scopeName": "source.windrive",
+  "patterns": [
+    {
+      "name": "comment.line.number-sign.windrive",
+      "match": "^\\s*#.*$"
+    },
+    {
+      "match": "^\\s*(proc)\\s+(.*)$",
+      "captures": {
+        "1": {
+          "name": "keyword.control.windrive"
+        },
+        "2": {
+          "name": "string.unquoted.windrive"
+        }
+      }
+    },
+    {
+      "match": "^\\s*(type)\\s+(.*)$",
+      "captures": {
+        "1": {
+          "name": "support.function.windrive"
+        },
+        "2": {
+          "name": "string.unquoted.windrive"
+        }
+      }
+    },
+    {
+      "match": "^\\s*(focus|move|click|mdown|mup|drag|rel|wheel|key|hold|type|scanmode|rect|size|title|fg|idle|untop|sleep)\\b",
+      "captures": {
+        "1": {
+          "name": "support.function.windrive"
+        }
+      }
+    },
+    {
+      "name": "constant.numeric.hex.windrive",
+      "match": "\\b0x[0-9a-fA-F]+\\b"
+    },
+    {
+      "name": "constant.numeric.windrive",
+      "match": "(?<![\\w.])-?\\d+(\\.\\d+)?\\b"
+    },
+    {
+      "name": "constant.language.windrive",
+      "match": "\\b(tap|down|up|on|off|right)\\b"
+    },
+    {
+      "name": "invalid.illegal.windrive",
+      "match": "^\\s*[A-Za-z]\\w*(?=\\s|$)"
+    }
+  ]
+}

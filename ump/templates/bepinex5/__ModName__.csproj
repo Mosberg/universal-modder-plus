@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- BepInEx 5 plugin (Unity Mono). Packages come from nuget.org and the BepInEx feed. -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>{{ModName}}</AssemblyName>
+    <RootNamespace>{{ModName}}</RootNamespace>
+    <Product>{{ModName}}</Product>
+    <Version>0.1.0</Version>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <BepInExPluginGuid>{{author_id}}.{{mod_id}}</BepInExPluginGuid>
+    <RestoreAdditionalProjectSources>
+      https://api.nuget.org/v3/index.json;
+      https://nuget.bepinex.dev/v3/index.json;
+      https://nuget.samboy.dev/v3/index.json
+    </RestoreAdditionalProjectSources>
+    <!-- The game's install folder; Managed/ is found under <Game>_Data. -->
+    <GameDir>{{GameDir}}</GameDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="Exists('$(GameDir)')">
+    <GameManaged>$([System.IO.Directory]::GetDirectories('$(GameDir)', '*_Data')[0])\Managed</GameManaged>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Analyzers" Version="1.*" PrivateAssets="all" />
+    <PackageReference Include="BepInEx.Core" Version="5.*" />
+    <PackageReference Include="BepInEx.PluginInfoProps" Version="2.*" />
+    <!-- Match the game's Unity version (ump scan prints it) for exact API surface. -->
+    <PackageReference Include="UnityEngine.Modules" Version="2021.3.*" IncludeAssets="compile" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <!-- Publicize="true" below: lets the mod use the game's private members (compile-time only). -->
+    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.*" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- The game's own code. Referenced from the user's install, never copied into this repo. -->
+  <ItemGroup Condition="'$(GameManaged)' != '' And Exists('$(GameManaged)\Assembly-CSharp.dll')">
+    <Reference Include="Assembly-CSharp" HintPath="$(GameManaged)\Assembly-CSharp.dll" Private="false" Publicize="true" />
+  </ItemGroup>
+</Project>

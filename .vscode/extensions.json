@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "mosberg.universal-modder",
+    "ms-python.python",
+    "github.copilot-chat",
+    "mosberg.universal-modder-plus"
+  ],
+  "unwantedRecommendations": []
+}

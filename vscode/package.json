@@ -1,0 +1,2271 @@
+{
+  "name": "universal-modder-plus",
+  "version": "0.2.0",
+  "scripts": {
+    "gen": "python3 tools/gen_manifest.py",
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node --test out-test-build/test/*.test.js",
+    "pretest": "tsc -p tsconfig.test.json",
+    "package": "npm run gen && npm run typecheck && npm run build && vsce package --no-dependencies",
+    "vscode:prepublish": "node esbuild.mjs --production"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/vscode": "^1.101.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3"
+  },
+  "displayName": "Universal Modder Plus",
+  "publisher": "mosberg",
+  "description": "Full control of universal-modder-plus from VS Code: scan games, start mods from loader templates, generate assets, drive and record the game, talk to the agent bridge, check and publish, field notes, agents, guard, a game debugger and chat tools.",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Mosberg/universal-modder-plus"
+  },
+  "engines": {
+    "vscode": "^1.101.0"
+  },
+  "categories": [
+    "Other",
+    "Debuggers",
+    "Programming Languages",
+    "Snippets",
+    "AI",
+    "Chat"
+  ],
+  "keywords": [
+    "modding",
+    "games",
+    "bepinex",
+    "tmodloader",
+    "fabric",
+    "ue4ss",
+    "reshade",
+    "skse",
+    "fal",
+    "comfyui",
+    "agents"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished",
+    "workspaceContains:**/MODLOG.md",
+    "workspaceContains:**/.ump-mod",
+    "workspaceContains:ump/cli.py",
+    "onDebugResolve:ump-game",
+    "onDebugDynamicConfigurations:ump-game",
+    "onLanguage:ump-bridge",
+    "onLanguage:windrive",
+    "onTerminalProfile:universalModder.terminal",
+    "onUri",
+    "onWebviewPanel:universalModder.studio"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Running ump commands, agents, games and scripts needs a trusted workspace. Browsing views and schemas works everywhere.",
+      "restrictedConfigurations": [
+        "universalModder.umpPath",
+        "universalModder.pythonPath",
+        "universalModder.toolkitPath",
+        "universalModder.wslDistro",
+        "universalModder.agent.cli",
+        "universalModder.agent.extraArgs"
+      ]
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "ump runs local tools on local files."
+    }
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "universalModder",
+          "title": "Universal Modder Plus",
+          "icon": "media/activity.svg"
+        }
+      ],
+      "panel": [
+        {
+          "id": "universalModderPanel",
+          "title": "Mod Bridge",
+          "icon": "media/bridge.svg"
+        }
+      ]
+    },
+    "views": {
+      "universalModder": [
+        {
+          "id": "universalModder.project",
+          "name": "Mod Project",
+          "contextualTitle": "Universal Modder Plus"
+        },
+        {
+          "id": "universalModder.games",
+          "name": "Games",
+          "contextualTitle": "Universal Modder Plus"
+        },
+        {
+          "id": "universalModder.processes",
+          "name": "Running",
+          "contextualTitle": "Universal Modder Plus"
+        },
+        {
+          "id": "universalModder.knowledge",
+          "name": "Knowledge Base",
+          "contextualTitle": "Universal Modder Plus"
+        },
+        {
+          "id": "universalModder.templates",
+          "name": "Templates",
+          "contextualTitle": "Universal Modder Plus"
+        },
+        {
+          "id": "universalModder.toolkit",
+          "name": "Skills & Agents",
+          "contextualTitle": "Universal Modder Plus"
+        },
+        {
+          "id": "universalModder.backups",
+          "name": "Backups",
+          "contextualTitle": "Universal Modder Plus"
+        }
+      ],
+      "universalModderPanel": [
+        {
+          "type": "webview",
+          "id": "universalModder.bridgeConsole",
+          "name": "Bridge Console"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "universalModder.project",
+        "contents": "No mod project open.\n[New Mod from Template](command:universalModder.newMod)\n[Open Mod Studio](command:universalModder.openStudio)\nA mod project is a folder with MODLOG.md or .ump-mod.",
+        "when": "!universalModder.isModProject"
+      },
+      {
+        "view": "universalModder.games",
+        "contents": "No games found yet. `ump` must be reachable.\n[Check Setup](command:universalModder.checkSetup)\n[Set Toolkit Folder](command:universalModder.setToolkitPath)\n[Install ump CLI](command:universalModder.installUmp)"
+      },
+      {
+        "view": "universalModder.toolkit",
+        "contents": "Skills and agents come from a universal-modder-plus clone.\n[Set Toolkit Folder](command:universalModder.setToolkitPath)\n[Clone universal-modder-plus](command:universalModder.cloneToolkit)"
+      },
+      {
+        "view": "universalModder.processes",
+        "contents": "No game windows (Windows or WSL only).\n[Launch Game](command:universalModder.launchGame)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "universalModder.openStudio",
+        "title": "Open Mod Studio",
+        "category": "Universal Modder Plus",
+        "icon": "$(game)"
+      },
+      {
+        "command": "universalModder.runCommand",
+        "title": "Run Any ump Command\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "universalModder.runCommandInTerminal",
+        "title": "Run Any ump Command in Terminal\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(terminal-cmd)"
+      },
+      {
+        "command": "universalModder.rerunLast",
+        "title": "Re-run Last ump Command",
+        "category": "Universal Modder Plus",
+        "icon": "$(debug-rerun)"
+      },
+      {
+        "command": "universalModder.refreshAll",
+        "title": "Refresh All Views",
+        "category": "Universal Modder Plus",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "universalModder.refreshCatalog",
+        "title": "Reload ump Command Catalog from Toolkit",
+        "category": "Universal Modder Plus",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "universalModder.showOutput",
+        "title": "Show Output",
+        "category": "Universal Modder Plus",
+        "icon": "$(output)"
+      },
+      {
+        "command": "universalModder.openTerminal",
+        "title": "Open ump Terminal",
+        "category": "Universal Modder Plus",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "universalModder.setToolkitPath",
+        "title": "Set Toolkit (universal-modder-plus Clone) Folder\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(folder)"
+      },
+      {
+        "command": "universalModder.cloneToolkit",
+        "title": "Clone universal-modder-plus\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(repo-clone)"
+      },
+      {
+        "command": "universalModder.installUmp",
+        "title": "Install or Update the ump CLI (uv)",
+        "category": "Universal Modder Plus",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "universalModder.installClaudePlugin",
+        "title": "Install the Claude Code Plugin\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(extensions)"
+      },
+      {
+        "command": "universalModder.checkSetup",
+        "title": "Check Setup (ump, Python, ffmpeg, Blender, keys)",
+        "category": "Universal Modder Plus",
+        "icon": "$(checklist)"
+      },
+      {
+        "command": "universalModder.openToolkitFolder",
+        "title": "Open Toolkit Folder",
+        "category": "Universal Modder Plus",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "universalModder.openReadme",
+        "title": "Open Toolkit README",
+        "category": "Universal Modder Plus",
+        "icon": "$(book)"
+      },
+      {
+        "command": "universalModder.refreshGames",
+        "title": "Refresh Installed Games",
+        "category": "Universal Modder Plus",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "universalModder.scanGame",
+        "title": "Scan Game (Engine, Anti-cheat, Loaders, Routes)\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(search)"
+      },
+      {
+        "command": "universalModder.openGameFolder",
+        "title": "Open Game Folder",
+        "category": "Universal Modder Plus",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "universalModder.revealGameInOs",
+        "title": "Reveal Game Folder in OS",
+        "category": "Universal Modder Plus",
+        "icon": "$(file-symlink-directory)"
+      },
+      {
+        "command": "universalModder.copyGamePath",
+        "title": "Copy Game Path",
+        "category": "Universal Modder Plus",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "universalModder.openPlaybook",
+        "title": "Open Engine Playbook",
+        "category": "Universal Modder Plus",
+        "icon": "$(book)"
+      },
+      {
+        "command": "universalModder.newModForGame",
+        "title": "New Mod for This Game\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "universalModder.launchGame",
+        "title": "Launch Game\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(play)"
+      },
+      {
+        "command": "universalModder.debugGame",
+        "title": "Launch Game with Log Tail (Debug)",
+        "category": "Universal Modder Plus",
+        "icon": "$(debug-alt)"
+      },
+      {
+        "command": "universalModder.screenshotGame",
+        "title": "Screenshot Game Window\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(device-camera)"
+      },
+      {
+        "command": "universalModder.recordGame",
+        "title": "Record Game Window\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(record)"
+      },
+      {
+        "command": "universalModder.listProcesses",
+        "title": "List Game Windows/Processes",
+        "category": "Universal Modder Plus",
+        "icon": "$(list-flat)"
+      },
+      {
+        "command": "universalModder.refreshProcesses",
+        "title": "Refresh Processes",
+        "category": "Universal Modder Plus",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "universalModder.killProcess",
+        "title": "Kill Process by PID\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(stop-circle)"
+      },
+      {
+        "command": "universalModder.checkIdle",
+        "title": "Check User Idle Time (before driving)",
+        "category": "Universal Modder Plus",
+        "icon": "$(watch)"
+      },
+      {
+        "command": "universalModder.winSetup",
+        "title": "Install Windows Capture/Input Tools (ump win setup)",
+        "category": "Universal Modder Plus",
+        "icon": "$(tools)"
+      },
+      {
+        "command": "universalModder.newMod",
+        "title": "New Mod from Template\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "universalModder.openModlog",
+        "title": "Open MODLOG.md",
+        "category": "Universal Modder Plus",
+        "icon": "$(notebook)"
+      },
+      {
+        "command": "universalModder.addModlogEntry",
+        "title": "Add MODLOG Entry\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(add)"
+      },
+      {
+        "command": "universalModder.publishCheck",
+        "title": "Publish Check (Workspace Mod)",
+        "category": "Universal Modder Plus",
+        "icon": "$(shield)"
+      },
+      {
+        "command": "universalModder.publishCheckFolder",
+        "title": "Publish Check This Folder",
+        "category": "Universal Modder Plus",
+        "icon": "$(shield)"
+      },
+      {
+        "command": "universalModder.createVerifyBrief",
+        "title": "Create Verifier Brief (VERIFY.md)\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(checklist)"
+      },
+      {
+        "command": "universalModder.runVerifier",
+        "title": "Run Verifier Agent",
+        "category": "Universal Modder Plus",
+        "icon": "$(verified)"
+      },
+      {
+        "command": "universalModder.markWorkspaceAsMod",
+        "title": "Mark Folder as Mod Project (.ump-mod)",
+        "category": "Universal Modder Plus",
+        "icon": "$(tag)"
+      },
+      {
+        "command": "universalModder.backupCreate",
+        "title": "Back Up a Folder\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(archive)"
+      },
+      {
+        "command": "universalModder.backupSaves",
+        "title": "Back Up Saves of Scanned Game",
+        "category": "Universal Modder Plus",
+        "icon": "$(archive)"
+      },
+      {
+        "command": "universalModder.backupRestore",
+        "title": "Restore Backup\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(history)"
+      },
+      {
+        "command": "universalModder.backupDiff",
+        "title": "Diff Backup Against Folder\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "universalModder.refreshBackups",
+        "title": "Refresh Backups",
+        "category": "Universal Modder Plus",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "universalModder.kbSearch",
+        "title": "Search Knowledge Base\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(search)"
+      },
+      {
+        "command": "universalModder.kbOpenNote",
+        "title": "Open Field Note",
+        "category": "Universal Modder Plus",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "universalModder.kbNew",
+        "title": "New Field Note\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "universalModder.kbCheck",
+        "title": "Check All Field Notes",
+        "category": "Universal Modder Plus",
+        "icon": "$(check-all)"
+      },
+      {
+        "command": "universalModder.kbCheckCurrent",
+        "title": "Check This Field Note",
+        "category": "Universal Modder Plus",
+        "icon": "$(check)"
+      },
+      {
+        "command": "universalModder.kbIndex",
+        "title": "Rebuild Knowledge Index",
+        "category": "Universal Modder Plus",
+        "icon": "$(list-ordered)"
+      },
+      {
+        "command": "universalModder.kbSync",
+        "title": "Sync Knowledge Base from GitHub",
+        "category": "Universal Modder Plus",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "universalModder.kbPr",
+        "title": "Open Pull Request with This Note\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(git-pull-request)"
+      },
+      {
+        "command": "universalModder.modlogToFieldNote",
+        "title": "Draft Field Note from MODLOG",
+        "category": "Universal Modder Plus",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "universalModder.setFalKey",
+        "title": "Set fal API Key\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(key)"
+      },
+      {
+        "command": "universalModder.clearFalKey",
+        "title": "Remove fal API Key",
+        "category": "Universal Modder Plus",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "universalModder.falKeyStatus",
+        "title": "fal Key Status",
+        "category": "Universal Modder Plus",
+        "icon": "$(info)"
+      },
+      {
+        "command": "universalModder.falSprite",
+        "title": "Generate Sprite (fal)\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(symbol-color)"
+      },
+      {
+        "command": "universalModder.falImage",
+        "title": "Generate Image (fal)\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(file-media)"
+      },
+      {
+        "command": "universalModder.falSfx",
+        "title": "Generate Sound Effect (fal)\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(unmute)"
+      },
+      {
+        "command": "universalModder.falMusic",
+        "title": "Generate Music (fal)\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(music)"
+      },
+      {
+        "command": "universalModder.falModel3d",
+        "title": "Image to 3D Model (fal)\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(package)"
+      },
+      {
+        "command": "universalModder.falPrice",
+        "title": "fal Price for Endpoint\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(credit-card)"
+      },
+      {
+        "command": "universalModder.falSpend",
+        "title": "Show Generation Spend (Manifests)",
+        "category": "Universal Modder Plus",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "universalModder.comfyStatus",
+        "title": "ComfyUI Status",
+        "category": "Universal Modder Plus",
+        "icon": "$(pulse)"
+      },
+      {
+        "command": "universalModder.comfyImage",
+        "title": "Generate Image (Local ComfyUI)\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(file-media)"
+      },
+      {
+        "command": "universalModder.comfyRun",
+        "title": "Run ComfyUI Workflow\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(run-all)"
+      },
+      {
+        "command": "universalModder.spriteFit",
+        "title": "Fit Sprite to Size\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(screen-normal)"
+      },
+      {
+        "command": "universalModder.spriteCutout",
+        "title": "Cut Out Sprite Background\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(scissors)"
+      },
+      {
+        "command": "universalModder.spritePreview",
+        "title": "Sprite Preview Sheet\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(preview)"
+      },
+      {
+        "command": "universalModder.render3d",
+        "title": "Render 3D Model to Sprite Frames\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(symbol-structure)"
+      },
+      {
+        "command": "universalModder.newEdl",
+        "title": "New Showcase Edit (EDL)",
+        "category": "Universal Modder Plus",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "universalModder.videoCompile",
+        "title": "Compile Showcase Video from EDL",
+        "category": "Universal Modder Plus",
+        "icon": "$(play-circle)"
+      },
+      {
+        "command": "universalModder.videoPreview",
+        "title": "Compile Preview (Half Resolution)",
+        "category": "Universal Modder Plus",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "universalModder.videoContact",
+        "title": "Contact Sheet for Clip\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(layout)"
+      },
+      {
+        "command": "universalModder.bridgePing",
+        "title": "Bridge: Ping Game",
+        "category": "Universal Modder Plus",
+        "icon": "$(radio-tower)"
+      },
+      {
+        "command": "universalModder.bridgeSend",
+        "title": "Bridge: Send Command\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(send)"
+      },
+      {
+        "command": "universalModder.bridgeObserve",
+        "title": "Bridge: Observe",
+        "category": "Universal Modder Plus",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "universalModder.bridgeRunScript",
+        "title": "Bridge: Run This Script",
+        "category": "Universal Modder Plus",
+        "icon": "$(run)"
+      },
+      {
+        "command": "universalModder.bridgeSendLine",
+        "title": "Bridge: Send Current Line",
+        "category": "Universal Modder Plus",
+        "icon": "$(debug-line-by-line)"
+      },
+      {
+        "command": "universalModder.newBridgeScript",
+        "title": "Bridge: New Script",
+        "category": "Universal Modder Plus",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "universalModder.windriveRunScript",
+        "title": "WinDrive: Run This Script",
+        "category": "Universal Modder Plus",
+        "icon": "$(run)"
+      },
+      {
+        "command": "universalModder.windriveSendSelection",
+        "title": "WinDrive: Run Selection or Line",
+        "category": "Universal Modder Plus",
+        "icon": "$(debug-line-by-line)"
+      },
+      {
+        "command": "universalModder.newWindriveScript",
+        "title": "WinDrive: New Script",
+        "category": "Universal Modder Plus",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "universalModder.toggleGuard",
+        "title": "Toggle Safety Guard (UMP_GUARD) for Terminals",
+        "category": "Universal Modder Plus",
+        "icon": "$(shield)"
+      },
+      {
+        "command": "universalModder.setPublishGuard",
+        "title": "Set Commit Guard Scope\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(git-commit)"
+      },
+      {
+        "command": "universalModder.testGuard",
+        "title": "Test Guard on a Command\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(beaker)"
+      },
+      {
+        "command": "universalModder.openSkill",
+        "title": "Open Skill",
+        "category": "Universal Modder Plus",
+        "icon": "$(book)"
+      },
+      {
+        "command": "universalModder.openAgent",
+        "title": "Open Agent Definition",
+        "category": "Universal Modder Plus",
+        "icon": "$(person)"
+      },
+      {
+        "command": "universalModder.startAgent",
+        "title": "Start Agent in Terminal\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(play)"
+      },
+      {
+        "command": "universalModder.startOrchestrator",
+        "title": "Start Mod Orchestrator (Multi-Agent)",
+        "category": "Universal Modder Plus",
+        "icon": "$(organization)"
+      },
+      {
+        "command": "universalModder.askAgentWithSkill",
+        "title": "Ask Agent with Skill\u2026",
+        "category": "Universal Modder Plus",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "universalModder.refreshToolkit",
+        "title": "Refresh Skills & Agents",
+        "category": "Universal Modder Plus",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "universalModder.refreshTemplates",
+        "title": "Refresh Templates",
+        "category": "Universal Modder Plus",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "universalModder.refreshProject",
+        "title": "Refresh Mod Project",
+        "category": "Universal Modder Plus",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "universalModder.refreshKnowledge",
+        "title": "Refresh Knowledge",
+        "category": "Universal Modder Plus",
+        "icon": "$(refresh)"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "universalModder.openGameFolder",
+          "when": "false"
+        },
+        {
+          "command": "universalModder.revealGameInOs",
+          "when": "false"
+        },
+        {
+          "command": "universalModder.copyGamePath",
+          "when": "false"
+        },
+        {
+          "command": "universalModder.openPlaybook",
+          "when": "false"
+        },
+        {
+          "command": "universalModder.newModForGame",
+          "when": "false"
+        },
+        {
+          "command": "universalModder.refreshProcesses",
+          "when": "false"
+        },
+        {
+          "command": "universalModder.publishCheckFolder",
+          "when": "false"
+        },
+        {
+          "command": "universalModder.backupSaves",
+          "when": "false"
+        },
+        {
+          "command": "universalModder.refreshBackups",
+          "when": "false"
+        },
+        {
+          "command": "universalModder.kbOpenNote",
+          "when": "false"
+        },
+        {
+          "command": "universalModder.kbCheckCurrent",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "universalModder.kbPr",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "universalModder.bridgeRunScript",
+          "when": "editorLangId == ump-bridge"
+        },
+        {
+          "command": "universalModder.bridgeSendLine",
+          "when": "editorLangId == ump-bridge"
+        },
+        {
+          "command": "universalModder.windriveRunScript",
+          "when": "editorLangId == windrive"
+        },
+        {
+          "command": "universalModder.windriveSendSelection",
+          "when": "editorLangId == windrive"
+        },
+        {
+          "command": "universalModder.openSkill",
+          "when": "false"
+        },
+        {
+          "command": "universalModder.openAgent",
+          "when": "false"
+        },
+        {
+          "command": "universalModder.refreshToolkit",
+          "when": "false"
+        },
+        {
+          "command": "universalModder.refreshTemplates",
+          "when": "false"
+        },
+        {
+          "command": "universalModder.refreshProject",
+          "when": "false"
+        },
+        {
+          "command": "universalModder.refreshKnowledge",
+          "when": "false"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "universalModder.newMod",
+          "when": "view == universalModder.project",
+          "group": "navigation@0"
+        },
+        {
+          "command": "universalModder.openStudio",
+          "when": "view == universalModder.project",
+          "group": "navigation@1"
+        },
+        {
+          "command": "universalModder.refreshProject",
+          "when": "view == universalModder.project",
+          "group": "navigation@2"
+        },
+        {
+          "command": "universalModder.scanGame",
+          "when": "view == universalModder.games",
+          "group": "navigation@0"
+        },
+        {
+          "command": "universalModder.refreshGames",
+          "when": "view == universalModder.games",
+          "group": "navigation@1"
+        },
+        {
+          "command": "universalModder.screenshotGame",
+          "when": "view == universalModder.processes",
+          "group": "navigation@0"
+        },
+        {
+          "command": "universalModder.refreshProcesses",
+          "when": "view == universalModder.processes",
+          "group": "navigation@1"
+        },
+        {
+          "command": "universalModder.kbSearch",
+          "when": "view == universalModder.knowledge",
+          "group": "navigation@0"
+        },
+        {
+          "command": "universalModder.kbNew",
+          "when": "view == universalModder.knowledge",
+          "group": "navigation@1"
+        },
+        {
+          "command": "universalModder.refreshKnowledge",
+          "when": "view == universalModder.knowledge",
+          "group": "navigation@2"
+        },
+        {
+          "command": "universalModder.newMod",
+          "when": "view == universalModder.templates",
+          "group": "navigation@0"
+        },
+        {
+          "command": "universalModder.refreshTemplates",
+          "when": "view == universalModder.templates",
+          "group": "navigation@1"
+        },
+        {
+          "command": "universalModder.startAgent",
+          "when": "view == universalModder.toolkit",
+          "group": "navigation@0"
+        },
+        {
+          "command": "universalModder.refreshToolkit",
+          "when": "view == universalModder.toolkit",
+          "group": "navigation@1"
+        },
+        {
+          "command": "universalModder.backupCreate",
+          "when": "view == universalModder.backups",
+          "group": "navigation@0"
+        },
+        {
+          "command": "universalModder.refreshBackups",
+          "when": "view == universalModder.backups",
+          "group": "navigation@1"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "universalModder.scanGame",
+          "when": "view == universalModder.games && viewItem =~ /game/",
+          "group": "inline@0"
+        },
+        {
+          "command": "universalModder.newModForGame",
+          "when": "view == universalModder.games && viewItem =~ /game/",
+          "group": "inline@1"
+        },
+        {
+          "command": "universalModder.openGameFolder",
+          "when": "view == universalModder.games && viewItem =~ /game/",
+          "group": "1_actions@0"
+        },
+        {
+          "command": "universalModder.revealGameInOs",
+          "when": "view == universalModder.games && viewItem =~ /game/",
+          "group": "1_actions@1"
+        },
+        {
+          "command": "universalModder.copyGamePath",
+          "when": "view == universalModder.games && viewItem =~ /game/",
+          "group": "1_actions@2"
+        },
+        {
+          "command": "universalModder.launchGame",
+          "when": "view == universalModder.games && viewItem =~ /game/",
+          "group": "1_actions@3"
+        },
+        {
+          "command": "universalModder.debugGame",
+          "when": "view == universalModder.games && viewItem =~ /game/",
+          "group": "1_actions@4"
+        },
+        {
+          "command": "universalModder.backupSaves",
+          "when": "view == universalModder.games && viewItem =~ /game/",
+          "group": "1_actions@5"
+        },
+        {
+          "command": "universalModder.openPlaybook",
+          "when": "view == universalModder.games && viewItem =~ /game/",
+          "group": "1_actions@6"
+        },
+        {
+          "command": "universalModder.screenshotGame",
+          "when": "view == universalModder.processes && viewItem =~ /process/",
+          "group": "inline@0"
+        },
+        {
+          "command": "universalModder.killProcess",
+          "when": "view == universalModder.processes && viewItem =~ /process/",
+          "group": "inline@1"
+        },
+        {
+          "command": "universalModder.kbOpenNote",
+          "when": "view == universalModder.knowledge && viewItem =~ /note/",
+          "group": "inline@0"
+        },
+        {
+          "command": "universalModder.newMod",
+          "when": "view == universalModder.templates && viewItem =~ /template/",
+          "group": "inline@0"
+        },
+        {
+          "command": "universalModder.openSkill",
+          "when": "view == universalModder.toolkit && viewItem =~ /skill/",
+          "group": "inline@0"
+        },
+        {
+          "command": "universalModder.askAgentWithSkill",
+          "when": "view == universalModder.toolkit && viewItem =~ /skill/",
+          "group": "inline@1"
+        },
+        {
+          "command": "universalModder.openAgent",
+          "when": "view == universalModder.toolkit && viewItem =~ /agent/",
+          "group": "inline@0"
+        },
+        {
+          "command": "universalModder.startAgent",
+          "when": "view == universalModder.toolkit && viewItem =~ /agent/",
+          "group": "inline@1"
+        },
+        {
+          "command": "universalModder.backupRestore",
+          "when": "view == universalModder.backups && viewItem =~ /backup/",
+          "group": "inline@0"
+        },
+        {
+          "command": "universalModder.backupDiff",
+          "when": "view == universalModder.backups && viewItem =~ /backup/",
+          "group": "inline@1"
+        },
+        {
+          "command": "universalModder.addModlogEntry",
+          "when": "view == universalModder.project && viewItem =~ /modlog/",
+          "group": "inline@0"
+        },
+        {
+          "command": "universalModder.publishCheck",
+          "when": "view == universalModder.project && viewItem =~ /projectRoot/",
+          "group": "1_actions@0"
+        },
+        {
+          "command": "universalModder.createVerifyBrief",
+          "when": "view == universalModder.project && viewItem =~ /projectRoot/",
+          "group": "1_actions@1"
+        },
+        {
+          "command": "universalModder.runVerifier",
+          "when": "view == universalModder.project && viewItem =~ /projectRoot/",
+          "group": "1_actions@2"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "universalModder.publishCheckFolder",
+          "when": "explorerResourceIsFolder",
+          "group": "7_ump@1"
+        },
+        {
+          "command": "universalModder.newMod",
+          "when": "explorerResourceIsFolder",
+          "group": "7_ump@2"
+        },
+        {
+          "command": "universalModder.backupCreate",
+          "when": "explorerResourceIsFolder",
+          "group": "7_ump@3"
+        },
+        {
+          "command": "universalModder.markWorkspaceAsMod",
+          "when": "explorerResourceIsFolder",
+          "group": "7_ump@4"
+        },
+        {
+          "command": "universalModder.comfyRun",
+          "when": "resourceExtname == .json",
+          "group": "7_ump@5"
+        },
+        {
+          "command": "universalModder.spriteFit",
+          "when": "resourceExtname == .png",
+          "group": "7_ump@6"
+        },
+        {
+          "command": "universalModder.spriteCutout",
+          "when": "resourceExtname == .png",
+          "group": "7_ump@7"
+        },
+        {
+          "command": "universalModder.falModel3d",
+          "when": "resourceExtname =~ /\\.(png|jpg|jpeg|webp)$/",
+          "group": "7_ump@8"
+        },
+        {
+          "command": "universalModder.render3d",
+          "when": "resourceExtname == .glb",
+          "group": "7_ump@9"
+        },
+        {
+          "command": "universalModder.videoContact",
+          "when": "resourceExtname =~ /\\.(mp4|mkv|mov)$/",
+          "group": "7_ump@10"
+        },
+        {
+          "command": "universalModder.videoCompile",
+          "when": "resourceFilename =~ /\\.edl\\.json$/",
+          "group": "7_ump@11"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "universalModder.bridgeRunScript",
+          "when": "editorLangId == ump-bridge",
+          "group": "navigation@1"
+        },
+        {
+          "command": "universalModder.windriveRunScript",
+          "when": "editorLangId == windrive",
+          "group": "navigation@1"
+        },
+        {
+          "command": "universalModder.videoCompile",
+          "when": "resourceFilename =~ /\\.edl\\.json$/",
+          "group": "navigation@1"
+        },
+        {
+          "command": "universalModder.kbCheckCurrent",
+          "when": "resourcePath =~ /knowledge[\\\\/](games|techniques)[\\\\/]/",
+          "group": "navigation@1"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "universalModder.bridgeSendLine",
+          "when": "editorLangId == ump-bridge",
+          "group": "ump@1"
+        },
+        {
+          "command": "universalModder.windriveSendSelection",
+          "when": "editorLangId == windrive",
+          "group": "ump@1"
+        },
+        {
+          "command": "universalModder.addModlogEntry",
+          "when": "resourceFilename == MODLOG.md",
+          "group": "ump@1"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "universalModder.openStudio",
+        "key": "ctrl+alt+m",
+        "mac": "cmd+alt+m"
+      },
+      {
+        "command": "universalModder.runCommand",
+        "key": "ctrl+alt+u",
+        "mac": "cmd+alt+u"
+      },
+      {
+        "command": "universalModder.screenshotGame",
+        "key": "ctrl+alt+s",
+        "mac": "cmd+alt+s",
+        "when": "!editorTextFocus || editorReadonly"
+      },
+      {
+        "command": "universalModder.bridgeSendLine",
+        "key": "shift+enter",
+        "when": "editorTextFocus && editorLangId == ump-bridge"
+      },
+      {
+        "command": "universalModder.windriveSendSelection",
+        "key": "shift+enter",
+        "when": "editorTextFocus && editorLangId == windrive"
+      },
+      {
+        "command": "universalModder.addModlogEntry",
+        "key": "ctrl+alt+l",
+        "mac": "cmd+alt+l"
+      }
+    ],
+    "configuration": {
+      "title": "Universal Modder Plus",
+      "properties": {
+        "universalModder.toolkitPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "Folder of a `universal-modder-plus` clone. Gives `bin/ump`, the skills, agents, knowledge base, hooks and templates. Empty: detected from the workspace, then `ump` on PATH."
+        },
+        "universalModder.umpPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "Explicit path to the `ump` executable (`ump`, `ump.cmd`, or `bin/ump`). Overrides `#universalModder.toolkitPath#`."
+        },
+        "universalModder.pythonPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "Python 3.10+ used to read the command catalog from the toolkit. Empty: `python3`, `python`, `py -3`."
+        },
+        "universalModder.wslDistro": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Run `ump` inside this WSL distro from Windows (`wsl -d <distro> ump ...`). Empty: run natively."
+        },
+        "universalModder.defaultAuthor": {
+          "type": "string",
+          "default": "",
+          "description": "Author name for new mods and field notes."
+        },
+        "universalModder.agentName": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Agent + model credited in field notes, e.g. `Claude Code (Opus 5.5)` (sets `UMP_AGENT`)."
+        },
+        "universalModder.modsFolder": {
+          "type": "string",
+          "default": "",
+          "description": "Default parent folder for new mods (empty: first workspace folder)."
+        },
+        "universalModder.defaultGame": {
+          "type": "string",
+          "default": "",
+          "description": "Game name or path used when a command needs one and none is selected."
+        },
+        "universalModder.terminal.addToPath": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Put the toolkit's `bin/` on PATH in integrated terminals."
+        },
+        "universalModder.terminal.injectFalKey": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Also set `FAL_KEY` (from the secure store) in integrated terminals, so agents started there can use fal. Not persisted across restarts."
+        },
+        "universalModder.output.reveal": {
+          "type": "string",
+          "enum": [
+            "always",
+            "onError",
+            "never"
+          ],
+          "default": "onError",
+          "description": "When to show the output channel after a ump command."
+        },
+        "universalModder.output.runLongCommandsInTerminal": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Run long or interactive commands (`win record`, `kb pr`, `fal key set`, `backup restore`) in a terminal."
+        },
+        "universalModder.catalog.autoRefresh": {
+          "type": "boolean",
+          "default": true,
+          "description": "Re-read the ump command catalog from the toolkit at startup so new CLI features show up."
+        },
+        "universalModder.studio.openOnStartup": {
+          "type": "string",
+          "enum": [
+            "never",
+            "modProject",
+            "always"
+          ],
+          "default": "modProject",
+          "description": "Open Mod Studio when VS Code starts."
+        },
+        "universalModder.statusBar.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the mod project, bridge and guard in the status bar."
+        },
+        "universalModder.games.scanOnStartup": {
+          "type": "boolean",
+          "default": true,
+          "description": "List installed games when the Games view opens."
+        },
+        "universalModder.comfy.url": {
+          "type": "string",
+          "default": "http://127.0.0.1:8188",
+          "markdownDescription": "ComfyUI server (`COMFYUI_URL`)."
+        },
+        "universalModder.lmStudio.url": {
+          "type": "string",
+          "default": "http://127.0.0.1:1234",
+          "markdownDescription": "LM Studio OpenAI-compatible server (`LM_STUDIO_BASE_URL`)."
+        },
+        "universalModder.lmStudio.model": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Default LM Studio LLM model (empty: loaded/preferred model)."
+        },
+        "universalModder.lmStudio.vlmModel": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Default LM Studio VLM model for vision and screenshots."
+        },
+        "universalModder.lmStudio.timeout": {
+          "type": "number",
+          "default": 300,
+          "description": "LM Studio request timeout in seconds."
+        },
+        "universalModder.lmStudio.context": {
+          "type": "number",
+          "default": 32768,
+          "description": "Default context length for LM Studio loads."
+        },
+        "universalModder.lmStudio.ledger": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Optional offload ledger path (`UMP_OFFLOAD_LEDGER`)."
+        },
+        "universalModder.fal.quality": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "default": "medium",
+          "description": "Default sprite quality (cost: low < medium < high)."
+        },
+        "universalModder.fal.outputFolder": {
+          "type": "string",
+          "default": "assets/gen",
+          "description": "Where generated assets land (relative to the mod folder)."
+        },
+        "universalModder.fal.confirmBeforeGenerate": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the endpoint price and ask before every paid generation."
+        },
+        "universalModder.fal.budgetUsd": {
+          "type": "number",
+          "default": 0,
+          "markdownDescription": "Session budget in USD for paid generation; 0 = no budget. Warns at 80%."
+        },
+        "universalModder.fal.mcpServer": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Offer fal's MCP server (`https://mcp.fal.ai/mcp`) to VS Code's chat with the stored key."
+        },
+        "universalModder.bridge.host": {
+          "type": "string",
+          "default": "127.0.0.1",
+          "description": "Agent bridge host (loopback only by design)."
+        },
+        "universalModder.bridge.port": {
+          "type": "number",
+          "default": 7878,
+          "markdownDescription": "Agent bridge port (`AGENT_BRIDGE_PORT` the mod was launched with)."
+        },
+        "universalModder.bridge.timeoutMs": {
+          "type": "number",
+          "default": 10000,
+          "description": "Timeout per bridge command."
+        },
+        "universalModder.bridge.setPortOnLaunch": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Set `AGENT_BRIDGE_PORT` when launching games from VS Code."
+        },
+        "universalModder.window.process": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Default game process/window for `win shot`, `drive`, `record` (exe name regex, e.g. `Terraria`)."
+        },
+        "universalModder.window.screenshotScale": {
+          "type": "number",
+          "default": 0.33,
+          "description": "Scaled copy written next to each screenshot (cheap to look at)."
+        },
+        "universalModder.window.screenshotFolder": {
+          "type": "string",
+          "default": "shots",
+          "description": "Screenshot folder (relative to the mod folder)."
+        },
+        "universalModder.window.recordSeconds": {
+          "type": "number",
+          "default": 30,
+          "description": "Default recording length."
+        },
+        "universalModder.window.recordFps": {
+          "type": "number",
+          "default": 60,
+          "description": "Recording frame rate."
+        },
+        "universalModder.window.checkIdleBeforeDriving": {
+          "type": "boolean",
+          "default": true,
+          "description": "Before sending input, check the user has been idle (refuse under 60 s unless confirmed)."
+        },
+        "universalModder.kb.checkOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run `ump kb check` on saved field notes and show problems."
+        },
+        "universalModder.kb.searchLimit": {
+          "type": "number",
+          "default": 25,
+          "description": "Results per knowledge search."
+        },
+        "universalModder.kb.remote": {
+          "type": "boolean",
+          "default": false,
+          "description": "Search the synced GitHub copy even inside a clone."
+        },
+        "universalModder.publish.problems": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show `ump publish check` findings in the Problems panel."
+        },
+        "universalModder.guard.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Safety guard for agents started in VS Code terminals (sets `UMP_GUARD=off` when disabled). The guard itself is a Claude Code hook in the toolkit."
+        },
+        "universalModder.guard.publishScope": {
+          "type": "string",
+          "enum": [
+            "mod",
+            "all",
+            "off"
+          ],
+          "default": "mod",
+          "enumDescriptions": [
+            "Repos with MODLOG.md or .ump-mod",
+            "Every git repo",
+            "Don't check commits"
+          ],
+          "markdownDescription": "`UMP_PUBLISH_GUARD` for terminals: which repos get `ump publish check` before commits."
+        },
+        "universalModder.agent.cli": {
+          "type": "string",
+          "default": "claude",
+          "markdownDescription": "Agent CLI started by agent commands (e.g. `claude`, `codex`, `gemini`)."
+        },
+        "universalModder.agent.pluginPrefix": {
+          "type": "string",
+          "default": "universal-modder-plus:",
+          "markdownDescription": "Prefix for plugin agents (`universal-modder-plus:mod-verifier`). Empty when agents were copied to `.claude/agents`."
+        },
+        "universalModder.agent.extraArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Extra arguments for the agent CLI."
+        },
+        "universalModder.debug.logPollMs": {
+          "type": "number",
+          "default": 500,
+          "description": "How often the game debugger polls the log file."
+        },
+        "universalModder.chat.includeModlog": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "`@modder` includes the tail of MODLOG.md as context."
+        },
+        "universalModder.chat.modlogLines": {
+          "type": "number",
+          "default": 60,
+          "description": "MODLOG lines given to @modder."
+        },
+        "universalModder.tools.confirmRun": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Ask before language-model tools run `ump` commands that change things."
+        }
+      }
+    },
+    "languages": [
+      {
+        "id": "ump-bridge",
+        "aliases": [
+          "Agent Bridge Script",
+          "ump-bridge"
+        ],
+        "extensions": [
+          ".umbridge"
+        ],
+        "filenamePatterns": [
+          "*.bridge.jsonl"
+        ],
+        "configuration": "./languages/ump-bridge.language-configuration.json",
+        "icon": {
+          "light": "./media/bridge.svg",
+          "dark": "./media/bridge.svg"
+        }
+      },
+      {
+        "id": "windrive",
+        "aliases": [
+          "WinDrive Script",
+          "windrive"
+        ],
+        "extensions": [
+          ".windrive"
+        ],
+        "configuration": "./languages/windrive.language-configuration.json",
+        "icon": {
+          "light": "./media/windrive.svg",
+          "dark": "./media/windrive.svg"
+        }
+      },
+      {
+        "id": "json",
+        "filenames": [
+          ".ump-mod"
+        ]
+      }
+    ],
+    "grammars": [
+      {
+        "language": "ump-bridge",
+        "scopeName": "source.ump-bridge",
+        "path": "./syntaxes/ump-bridge.tmLanguage.json"
+      },
+      {
+        "language": "windrive",
+        "scopeName": "source.windrive",
+        "path": "./syntaxes/windrive.tmLanguage.json"
+      }
+    ],
+    "jsonValidation": [
+      {
+        "fileMatch": ".ump-mod",
+        "url": "./schemas/ump-mod.schema.json"
+      },
+      {
+        "fileMatch": [
+          "**/ump/templates/*/template.json"
+        ],
+        "url": "./schemas/template.schema.json"
+      },
+      {
+        "fileMatch": [
+          "*.edl.json",
+          "edl.json"
+        ],
+        "url": "./schemas/edl.schema.json"
+      },
+      {
+        "fileMatch": [
+          "**/hooks/hooks.json"
+        ],
+        "url": "./schemas/claude-hooks.schema.json"
+      },
+      {
+        "fileMatch": [
+          "**/knowledge/index.json"
+        ],
+        "url": "./schemas/kb-index.schema.json"
+      },
+      {
+        "fileMatch": [
+          "**/.vscode/ump-studio.json",
+          "ump-studio.json"
+        ],
+        "url": "./schemas/ump-studio.schema.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "csharp",
+        "path": "./snippets/csharp.json"
+      },
+      {
+        "language": "lua",
+        "path": "./snippets/lua.json"
+      },
+      {
+        "language": "java",
+        "path": "./snippets/java.json"
+      },
+      {
+        "language": "cpp",
+        "path": "./snippets/cpp.json"
+      },
+      {
+        "language": "markdown",
+        "path": "./snippets/markdown.json"
+      },
+      {
+        "language": "ump-bridge",
+        "path": "./snippets/ump-bridge.json"
+      },
+      {
+        "language": "windrive",
+        "path": "./snippets/windrive.json"
+      },
+      {
+        "language": "json",
+        "path": "./snippets/json.json"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "ump-game",
+        "label": "Game (Universal Modder Plus)",
+        "languages": [
+          "ump-bridge",
+          "windrive",
+          "csharp",
+          "lua",
+          "java",
+          "cpp"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "properties": {
+              "steamAppId": {
+                "type": "string",
+                "description": "Launch through Steam by app id (ump win launch --steam)."
+              },
+              "exe": {
+                "type": "string",
+                "description": "Or launch this executable."
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "default": [],
+                "description": "Arguments passed to the game (after --)."
+              },
+              "process": {
+                "type": "string",
+                "description": "Process/window name to watch and to kill on stop (e.g. Terraria)."
+              },
+              "logFile": {
+                "type": "string",
+                "description": "Log to tail into the Debug Console (BepInEx/LogOutput.log, client.log, Player.log, UE4SS.log, latest.log...). ${env:USERPROFILE} works."
+              },
+              "errorPattern": {
+                "type": "string",
+                "default": "(?i)\\b(error|exception|fatal|fail(ed)?)\\b",
+                "description": "Regex marking log lines as errors (red, and counted)."
+              },
+              "bridgePort": {
+                "type": "number",
+                "description": "Set AGENT_BRIDGE_PORT for the game and accept bridge commands typed in the Debug Console."
+              },
+              "env": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Extra environment variables (only for exe launches)."
+              },
+              "backupBeforeLaunch": {
+                "type": "string",
+                "description": "Folder to `ump backup create` before launch (e.g. the saves folder)."
+              },
+              "screenshotOnStop": {
+                "type": "boolean",
+                "default": false,
+                "description": "Screenshot the game window before stopping."
+              },
+              "killOnStop": {
+                "type": "boolean",
+                "default": true,
+                "description": "Kill the game (exact PID) when the session stops."
+              },
+              "preLaunchTask": {
+                "type": "string"
+              }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "steamAppId"
+                ]
+              },
+              {
+                "required": [
+                  "exe"
+                ]
+              }
+            ]
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "ump-game",
+            "request": "launch",
+            "name": "Launch game (ump)",
+            "exe": "C:/Games/Game/Game.exe",
+            "process": "",
+            "logFile": "",
+            "bridgePort": 7878,
+            "killOnStop": true
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "Universal Modder Plus: Steam game",
+            "description": "Launch by Steam app id and tail a log",
+            "body": {
+              "type": "ump-game",
+              "request": "launch",
+              "name": "${1:Game}",
+              "steamAppId": "${2:105600}",
+              "process": "${3:Terraria}",
+              "logFile": "${4:^\"\\${env:USERPROFILE}/Documents/My Games/Terraria/tModLoader-Logs/client.log\"}",
+              "bridgePort": 7878
+            }
+          },
+          {
+            "label": "Universal Modder Plus: BepInEx game",
+            "description": "Launch an exe and tail BepInEx/LogOutput.log",
+            "body": {
+              "type": "ump-game",
+              "request": "launch",
+              "name": "${1:Game}",
+              "exe": "${2:C:/Games/Game/Game.exe}",
+              "process": "${3:Game}",
+              "logFile": "${4:C:/Games/Game/BepInEx/LogOutput.log}",
+              "bridgePort": 7878,
+              "backupBeforeLaunch": ""
+            }
+          },
+          {
+            "label": "Universal Modder Plus: Unreal + UE4SS",
+            "description": "Launch an exe and tail UE4SS.log",
+            "body": {
+              "type": "ump-game",
+              "request": "launch",
+              "name": "${1:Game}",
+              "exe": "${2:C:/Games/Game/Game/Binaries/Win64/Game-Win64-Shipping.exe}",
+              "process": "${3:Game-Win64-Shipping}",
+              "logFile": "${4:C:/Games/Game/Game/Binaries/Win64/ue4ss/UE4SS.log}"
+            }
+          }
+        ]
+      }
+    ],
+    "taskDefinitions": [
+      {
+        "type": "ump",
+        "required": [
+          "args"
+        ],
+        "properties": {
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "ump arguments, e.g. [\"publish\",\"check\",\".\"]"
+          },
+          "cwd": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      }
+    ],
+    "problemMatchers": [
+      {
+        "name": "ump-publish",
+        "label": "ump publish check",
+        "owner": "ump-publish",
+        "source": "ump publish",
+        "fileLocation": [
+          "relative",
+          "${cwd}"
+        ],
+        "pattern": {
+          "regexp": "^(FAIL|WARN)\\s+(.*?)(?::\\s| in )([^\\s(]+)",
+          "severity": 1,
+          "message": 2,
+          "file": 3
+        }
+      },
+      {
+        "name": "ump-kb-check",
+        "label": "ump kb check",
+        "owner": "ump-kb",
+        "source": "ump kb",
+        "fileLocation": "autoDetect",
+        "severity": "error",
+        "pattern": {
+          "regexp": "^FAIL (.+?\\.md): (.*)$",
+          "file": 1,
+          "message": 2
+        }
+      }
+    ],
+    "languageModelTools": [
+      {
+        "name": "ump_project_context",
+        "toolReferenceName": "projectContext",
+        "displayName": "Mod project context",
+        "modelDescription": "Returns the current mod project: its .ump-mod marker (template), the tail of MODLOG.md, the toolkit path and the guard settings. Call first when helping with a mod.",
+        "userDescription": "Mod project context",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(game)",
+        "tags": [
+          "universal-modder-plus",
+          "modding"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "ump_scan",
+        "toolReferenceName": "scanGame",
+        "displayName": "Scan a game",
+        "modelDescription": "Fingerprints an installed PC game with `ump scan --json`: engine and version, managed vs native, anti-cheat, installed mod loaders, save folders, ranked modding routes and the engine playbook to read. Pass an empty game to list installed games instead.",
+        "userDescription": "Scan a game",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(game)",
+        "tags": [
+          "universal-modder-plus",
+          "modding"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "game": {
+              "type": "string",
+              "description": "Game name, Steam app id or install path; empty lists installed games."
+            }
+          }
+        }
+      },
+      {
+        "name": "ump_kb_search",
+        "toolReferenceName": "kbSearch",
+        "displayName": "Search modding knowledge base",
+        "modelDescription": "Searches universal-modder-plus's field notes (how other agents modded games: versions, routes, gotchas). Use before starting work on any game or engine.",
+        "userDescription": "Search modding knowledge base",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(game)",
+        "tags": [
+          "universal-modder-plus",
+          "modding"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            },
+            "engine": {
+              "type": "string"
+            },
+            "route": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "name": "ump_kb_show",
+        "toolReferenceName": "kbShow",
+        "displayName": "Read a field note",
+        "modelDescription": "Returns the full text of a knowledge-base note by its path from ump_kb_search.",
+        "userDescription": "Read a field note",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(game)",
+        "tags": [
+          "universal-modder-plus",
+          "modding"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "path"
+          ]
+        }
+      },
+      {
+        "name": "ump_mod_templates",
+        "toolReferenceName": "modTemplates",
+        "displayName": "List mod templates",
+        "modelDescription": "Lists the loader templates `ump mod new` can create (BepInEx, MelonLoader, tModLoader, Fabric, UE4SS, SKSE, ReShade add-on, proxy DLL).",
+        "userDescription": "List mod templates",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(game)",
+        "tags": [
+          "universal-modder-plus",
+          "modding"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "ump_mod_new",
+        "toolReferenceName": "modNew",
+        "displayName": "Create a mod from a template",
+        "modelDescription": "Creates a new mod folder from a loader template, with MODLOG.md and the agent bridge.",
+        "userDescription": "Create a mod from a template",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(game)",
+        "tags": [
+          "universal-modder-plus",
+          "modding"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "template": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string",
+              "description": "PascalCase"
+            },
+            "game": {
+              "type": "string"
+            },
+            "dir": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "template",
+            "name"
+          ]
+        }
+      },
+      {
+        "name": "ump_publish_check",
+        "toolReferenceName": "publishCheck",
+        "displayName": "Check a mod before publishing",
+        "modelDescription": "Runs `ump publish check` on a folder: finds game files, decompiled code and leaked keys.",
+        "userDescription": "Check a mod before publishing",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(game)",
+        "tags": [
+          "universal-modder-plus",
+          "modding"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "folder": {
+              "type": "string"
+            },
+            "game": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "folder"
+          ]
+        }
+      },
+      {
+        "name": "ump_backup_create",
+        "toolReferenceName": "backupCreate",
+        "displayName": "Back up a folder",
+        "modelDescription": "Snapshots a folder (saves, config) with `ump backup create` before changing it.",
+        "userDescription": "Back up a folder",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(game)",
+        "tags": [
+          "universal-modder-plus",
+          "modding"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "folder": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "folder",
+            "name"
+          ]
+        }
+      },
+      {
+        "name": "ump_bridge",
+        "toolReferenceName": "bridge",
+        "displayName": "Send an agent-bridge command",
+        "modelDescription": "Sends one JSON command (e.g. {\"cmd\":\"observe\"}) to a running mod's agent bridge on 127.0.0.1 and returns the reply.",
+        "userDescription": "Send an agent-bridge command",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(game)",
+        "tags": [
+          "universal-modder-plus",
+          "modding"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "command": {
+              "type": "string",
+              "description": "One JSON object on one line"
+            },
+            "port": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "command"
+          ]
+        }
+      },
+      {
+        "name": "ump_win_shot",
+        "toolReferenceName": "screenshot",
+        "displayName": "Screenshot the game window",
+        "modelDescription": "Captures the game window (GPU-safe) with `ump win shot` and returns the scaled screenshot.",
+        "userDescription": "Screenshot the game window",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(game)",
+        "tags": [
+          "universal-modder-plus",
+          "modding"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "process": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "name": "ump_fal_price",
+        "toolReferenceName": "falPrice",
+        "displayName": "Price a fal endpoint",
+        "modelDescription": "Returns the current unit price of a fal endpoint (cost guard).",
+        "userDescription": "Price a fal endpoint",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(game)",
+        "tags": [
+          "universal-modder-plus",
+          "modding"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "endpoint": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "endpoint"
+          ]
+        }
+      },
+      {
+        "name": "ump_local",
+        "toolReferenceName": "lmStudio",
+        "displayName": "Use local LM Studio",
+        "modelDescription": "Runs Universal Modder Plus local LM Studio commands for model discovery, chat, vision, log digestion, benchmarks and Cline delegation.",
+        "userDescription": "Use local LM Studio",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(game)",
+        "tags": [
+          "universal-modder-plus",
+          "modding"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "args": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Arguments after `ump local`, e.g. [\"doctor\"] or [\"vision\",\"QA this\",\"--image\",\"shot.png\",\"--json\"]"
+            }
+          },
+          "required": [
+            "args"
+          ]
+        }
+      },
+      {
+        "name": "ump_run",
+        "toolReferenceName": "ump",
+        "displayName": "Run a ump command",
+        "modelDescription": "Runs any `ump` CLI command (arguments as a list, without the leading 'ump'), e.g. [\"sprite\",\"fit\",\"in.png\",\"--size\",\"32\"]. Commands that change things ask the user first.",
+        "userDescription": "Run a ump command",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(game)",
+        "tags": [
+          "universal-modder-plus",
+          "modding"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "args": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "args"
+          ]
+        }
+      }
+    ],
+    "chatParticipants": [
+      {
+        "id": "universalModder.modder",
+        "name": "modder",
+        "fullName": "Universal Modder Plus",
+        "isSticky": true,
+        "description": "Mod any PC game you own: recon, routes, mods, assets, verification, field notes",
+        "commands": [
+          {
+            "name": "scan",
+            "description": "Fingerprint a game and suggest the modding route"
+          },
+          {
+            "name": "kb",
+            "description": "Search field notes from other agents"
+          },
+          {
+            "name": "plan",
+            "description": "Plan a mod: route, vertical slice, assets, verification"
+          },
+          {
+            "name": "new",
+            "description": "Pick a loader template and create the mod"
+          },
+          {
+            "name": "triage",
+            "description": "Explain a crash from the latest log"
+          },
+          {
+            "name": "verify",
+            "description": "Write the verifier's claims for the current mod"
+          },
+          {
+            "name": "fieldnote",
+            "description": "Draft a field note from MODLOG.md"
+          },
+          {
+            "name": "cost",
+            "description": "Estimate generation cost for planned assets"
+          }
+        ],
+        "disambiguation": [
+          {
+            "category": "game_modding",
+            "description": "The user wants to mod, reverse engineer, or make assets for a PC game they own.",
+            "examples": [
+              "add a homing missile to Terraria",
+              "what engine is this game?",
+              "make a BepInEx plugin"
+            ]
+          }
+        ]
+      }
+    ],
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "universalModder.fal",
+        "label": "fal (Universal Modder Plus)"
+      }
+    ],
+    "terminal": {
+      "profiles": [
+        {
+          "id": "universalModder.terminal",
+          "title": "ump (Universal Modder Plus)",
+          "icon": "game"
+        }
+      ]
+    },
+    "walkthroughs": [
+      {
+        "id": "gettingStarted",
+        "title": "Mod any game with Universal Modder Plus",
+        "description": "Set up the toolkit, find your games and build a first mod you can see working in game.",
+        "steps": [
+          {
+            "id": "toolkit",
+            "title": "Get the toolkit",
+            "description": "Clone universal-modder-plus (skills, agents, knowledge, templates) or point to an existing clone.\n[Clone](command:universalModder.cloneToolkit)\n[Choose Folder](command:universalModder.setToolkitPath)",
+            "media": {
+              "markdown": "walkthrough/toolkit.md"
+            },
+            "completionEvents": [
+              "onSettingChanged:universalModder.toolkitPath",
+              "onCommand:universalModder.cloneToolkit"
+            ]
+          },
+          {
+            "id": "setup",
+            "title": "Check your setup",
+            "description": "ump, Python, ffmpeg, Blender and keys.\n[Check Setup](command:universalModder.checkSetup)",
+            "media": {
+              "markdown": "walkthrough/setup.md"
+            },
+            "completionEvents": [
+              "onCommand:universalModder.checkSetup"
+            ]
+          },
+          {
+            "id": "games",
+            "title": "Find and scan a game",
+            "description": "See engine, anti-cheat, loaders and routes.\n[Scan Game](command:universalModder.scanGame)",
+            "media": {
+              "markdown": "walkthrough/scan.md"
+            },
+            "completionEvents": [
+              "onCommand:universalModder.scanGame"
+            ]
+          },
+          {
+            "id": "kb",
+            "title": "Read what others learned",
+            "description": "Search field notes before you start.\n[Search Knowledge](command:universalModder.kbSearch)",
+            "media": {
+              "markdown": "walkthrough/kb.md"
+            },
+            "completionEvents": [
+              "onCommand:universalModder.kbSearch"
+            ]
+          },
+          {
+            "id": "newmod",
+            "title": "Start a mod from a template",
+            "description": "A building mod with a test action and the agent bridge.\n[New Mod](command:universalModder.newMod)",
+            "media": {
+              "markdown": "walkthrough/newmod.md"
+            },
+            "completionEvents": [
+              "onCommand:universalModder.newMod"
+            ]
+          },
+          {
+            "id": "assets",
+            "title": "Assets: fal or local",
+            "description": "Store a fal key securely, or use your own ComfyUI.\n[Set fal Key](command:universalModder.setFalKey)\n[ComfyUI Status](command:universalModder.comfyStatus)",
+            "media": {
+              "markdown": "walkthrough/assets.md"
+            },
+            "completionEvents": [
+              "onCommand:universalModder.setFalKey",
+              "onCommand:universalModder.comfyStatus"
+            ]
+          },
+          {
+            "id": "studio",
+            "title": "Open Mod Studio",
+            "description": "Every ump command as a form, plus the bridge, window, assets, video and knowledge.\n[Open Studio](command:universalModder.openStudio)",
+            "media": {
+              "markdown": "walkthrough/studio.md"
+            },
+            "completionEvents": [
+              "onCommand:universalModder.openStudio"
+            ]
+          },
+          {
+            "id": "verify",
+            "title": "Verify in the real game",
+            "description": "Launch with log tail, then let the verifier check the claims.\n[Debug Game](command:universalModder.debugGame)\n[Run Verifier](command:universalModder.runVerifier)",
+            "media": {
+              "markdown": "walkthrough/verify.md"
+            },
+            "completionEvents": [
+              "onCommand:universalModder.runVerifier"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

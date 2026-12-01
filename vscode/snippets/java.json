@@ -1,0 +1,22 @@
+{
+  "Mixin inject": {
+    "prefix": "ummixin",
+    "body": [
+      "@Mixin(${1:MinecraftClient}.class)",
+      "public abstract class ${1}Mixin {",
+      "    @Inject(method = \"${2:tick}\", at = @At(\"${3:HEAD}\"))",
+      "    private void ${4:onTick}(CallbackInfo ci) {",
+      "        $0",
+      "    }",
+      "}"
+    ]
+  },
+  "Fabric client tick": {
+    "prefix": "umtick",
+    "body": [
+      "ClientTickEvents.END_CLIENT_TICK.register(client -> {",
+      "    $0",
+      "});"
+    ]
+  }
+}

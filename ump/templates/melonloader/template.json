@@ -1,0 +1,4 @@
+{"description": "MelonLoader mod (Unity Mono or IL2CPP)", "loader": "MelonLoader 0.6+", "shared": ["AgentBridge.cs"],
+ "next": ["Install MelonLoader into the game and run it once (IL2CPP games generate Il2CppAssemblies)",
+          "Set GameDir in __ModName__.csproj (net6.0 for IL2CPP games; net35 or netstandard2.1 for Mono games: see the README)",
+          "dotnet build -c Release, copy the dll to <game>/Mods/, check MelonLoader/Latest.log"]}

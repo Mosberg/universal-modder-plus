@@ -1,0 +1,38 @@
+{
+  "ump-game launch": {
+    "prefix": "umgame",
+    "body": [
+      "{",
+      "  \"type\": \"ump-game\",",
+      "  \"request\": \"launch\",",
+      "  \"name\": \"${1:Game}\",",
+      "  \"exe\": \"${2:C:/Games/Game/Game.exe}\",",
+      "  \"process\": \"${3:Game}\",",
+      "  \"logFile\": \"${4}\",",
+      "  \"bridgePort\": 7878",
+      "}"
+    ]
+  },
+  "EDL card": {
+    "prefix": "edlcard",
+    "body": [
+      "{\"card\": {\"title\": \"${1:Title}\", \"sub\": \"${2}\"}, \"dur\": ${3:2}}"
+    ]
+  },
+  "EDL clip": {
+    "prefix": "edlclip",
+    "body": [
+      "{\"clip\": \"${1:clips/a.mp4}\", \"in\": ${2:0}, \"dur\": ${3:4}, \"title\": \"${4}\"}"
+    ]
+  },
+  "ump task": {
+    "prefix": "umtask",
+    "body": [
+      "{",
+      "  \"type\": \"ump\",",
+      "  \"args\": [\"${1:publish}\", \"${2:check}\", \"${3:.}\"],",
+      "  \"label\": \"${4:ump publish check}\"",
+      "}"
+    ]
+  }
+}

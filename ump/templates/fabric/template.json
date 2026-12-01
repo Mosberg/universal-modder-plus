@@ -1,0 +1,5 @@
+{"description": "Fabric mod for Minecraft Java (Gradle + Loom), with an agent bridge on the server tick",
+ "loader": "Fabric Loader + Fabric API", "shared": [],
+ "next": ["Fill the versions in gradle.properties from https://fabricmc.net/develop (they move; never guess)",
+          "Add the Gradle wrapper: gradle wrapper (or copy it from Fabric's example mod)",
+          "./gradlew runClient (dev client) or build, then copy build/libs/*.jar to .minecraft/mods; check logs/latest.log"]}

@@ -1,0 +1,40 @@
+{
+  "proc": {
+    "prefix": "proc",
+    "body": [
+      "proc ${1:Game}"
+    ]
+  },
+  "esc": {
+    "prefix": "esc",
+    "body": [
+      "key 0x1B tap"
+    ]
+  },
+  "enter": {
+    "prefix": "enter",
+    "body": [
+      "key 0x0D tap"
+    ]
+  },
+  "click": {
+    "prefix": "click",
+    "body": [
+      "click ${1:640} ${2:360}"
+    ]
+  },
+  "walk forward": {
+    "prefix": "walk",
+    "body": [
+      "hold 0x57 ${1:1000}"
+    ]
+  },
+  "look": {
+    "prefix": "look",
+    "body": [
+      "scanmode on",
+      "rel ${1:200} 0",
+      "scanmode off"
+    ]
+  }
+}

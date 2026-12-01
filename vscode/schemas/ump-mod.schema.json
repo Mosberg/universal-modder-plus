@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": ".ump-mod \u2014 Universal Modder project marker",
+  "type": "object",
+  "properties": {
+    "template": {
+      "type": "string",
+      "description": "Loader template the mod was created from",
+      "examples": [
+        "bepinex5",
+        "bepinex6-il2cpp",
+        "melonloader",
+        "tmodloader",
+        "fabric",
+        "ue4ss-lua",
+        "skse",
+        "reshade-addon",
+        "proxy-dll"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+    },
+    "mod_id": {
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "game": {
+      "type": "string",
+      "description": "Game name or install folder"
+    },
+    "created": {
+      "type": "string",
+      "description": "YYYY-MM-DD"
+    },
+    "ump": {
+      "type": "string",
+      "description": "ump version that created it"
+    },
+    "bridgePort": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535,
+      "default": 7878
+    },
+    "process": {
+      "type": "string",
+      "description": "Game process/window regex"
+    }
+  },
+  "additionalProperties": true
+}

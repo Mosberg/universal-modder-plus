@@ -1,0 +1,37 @@
+{
+  "UE4SS RegisterHook": {
+    "prefix": "umhook",
+    "body": [
+      "RegisterHook(\"${1:/Script/Engine.PlayerController:ClientRestart}\", function(self, ...)",
+      "    $0",
+      "end)"
+    ]
+  },
+  "UE4SS keybind": {
+    "prefix": "umkey",
+    "body": [
+      "RegisterKeyBind(Key.${1:F8}, function()",
+      "    ${0:print(\"pressed\\n\")}",
+      "end)"
+    ]
+  },
+  "UE4SS FindFirstOf": {
+    "prefix": "umfind",
+    "body": [
+      "local ${1:pc} = FindFirstOf(\"${2:PlayerController}\")",
+      "if ${1} and ${1}:IsValid() then",
+      "    $0",
+      "end"
+    ]
+  },
+  "Bridge file-drop handler": {
+    "prefix": "umbridge",
+    "body": [
+      "-- file-drop bridge: the agent writes commands to bridge_in.jsonl",
+      "local function handle(cmd)",
+      "    if cmd.cmd == \"${1:ping}\" then return '{\"ok\":true}' end",
+      "    $0",
+      "end"
+    ]
+  }
+}

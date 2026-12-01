@@ -1,0 +1,44 @@
+{
+  "MODLOG entry": {
+    "prefix": "modlog",
+    "body": [
+      "- ${CURRENT_YEAR}-${CURRENT_MONTH}-${CURRENT_DATE} ${1:what I did} → ${2:result}"
+    ]
+  },
+  "Field note front matter": {
+    "prefix": "fieldnote",
+    "body": [
+      "---",
+      "title: ${1:Game: what the mod does}",
+      "kind: ${2|game,technique|}",
+      "game: ${3}",
+      "game_version: ${4}",
+      "platform: windows",
+      "engine: ${5}",
+      "route: ${6|data,asset-only,loader-api,managed-patch,native-hook,reimplementation,decomp-recomp,passthrough,emulator,other|}",
+      "status: ${7|idea,in-progress,working,released,abandoned|}",
+      "date: ${CURRENT_YEAR}-${CURRENT_MONTH}-${CURRENT_DATE}",
+      "agents: [${8}]",
+      "tools: []",
+      "anti_cheat: ${9:none}",
+      "tags: []",
+      "---",
+      "",
+      "## What worked",
+      "$0",
+      "",
+      "## What broke",
+      "",
+      "## Versions",
+      ""
+    ]
+  },
+  "Verification claim": {
+    "prefix": "verifyclaim",
+    "body": [
+      "- [ ] Claim: ${1}",
+      "  - How: ${2:bridge command / screenshot}",
+      "  - Evidence: ${3:shots/…png}"
+    ]
+  }
+}

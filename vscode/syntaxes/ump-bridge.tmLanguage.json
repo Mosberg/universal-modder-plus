@@ -1,0 +1,62 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Agent Bridge Script",
+  "scopeName": "source.ump-bridge",
+  "patterns": [
+    {
+      "name": "comment.line.number-sign.ump-bridge",
+      "match": "^\\s*(#|//).*$"
+    },
+    {
+      "match": "^\\s*(sleep)\\s+(\\d+)",
+      "captures": {
+        "1": {
+          "name": "keyword.control.ump-bridge"
+        },
+        "2": {
+          "name": "constant.numeric.ump-bridge"
+        }
+      }
+    },
+    {
+      "begin": "^\\s*(?=[\\{\\[])",
+      "end": "$",
+      "patterns": [
+        {
+          "include": "source.json"
+        }
+      ]
+    },
+    {
+      "match": "^\\s*([A-Za-z_][\\w-]*)",
+      "captures": {
+        "1": {
+          "name": "support.function.ump-bridge"
+        }
+      }
+    },
+    {
+      "match": "\\b([A-Za-z_]\\w*)(=)",
+      "captures": {
+        "1": {
+          "name": "variable.parameter.ump-bridge"
+        },
+        "2": {
+          "name": "keyword.operator.ump-bridge"
+        }
+      }
+    },
+    {
+      "name": "string.quoted.double.ump-bridge",
+      "match": "\"(?:[^\"\\\\]|\\\\.)*\""
+    },
+    {
+      "name": "constant.numeric.ump-bridge",
+      "match": "-?\\b\\d+(\\.\\d+)?\\b"
+    },
+    {
+      "name": "constant.language.ump-bridge",
+      "match": "\\b(true|false|null)\\b"
+    }
+  ]
+}

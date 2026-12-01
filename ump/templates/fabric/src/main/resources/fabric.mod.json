@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "{{mod_id}}",
+  "version": "${version}",
+  "name": "{{ModName}}",
+  "description": "Built with AI assistance (universal-modder-plus).",
+  "authors": ["{{Author}}"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["{{java_pkg}}.{{ModName}}"]
+  },
+  "depends": {
+    "fabricloader": "*",
+    "fabric-api": "*",
+    "minecraft": "*"
+  }
+}

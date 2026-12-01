@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ump mod template",
+  "type": "object",
+  "required": [
+    "description",
+    "loader"
+  ],
+  "properties": {
+    "description": {
+      "type": "string"
+    },
+    "loader": {
+      "type": "string"
+    },
+    "shared": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "AgentBridge.cs",
+          "AgentBridge.java",
+          "MODLOG.md",
+          "gitignore"
+        ]
+      },
+      "description": "Files copied from _shared/"
+    },
+    "next": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Next steps printed after `ump mod new` (tokens like __ModName__ are filled in)"
+    },
+    "tokens": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": true
+}

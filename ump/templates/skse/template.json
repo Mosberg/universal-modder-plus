@@ -1,0 +1,5 @@
+{"description": "SKSE plugin for Skyrim SE/AE (CommonLibSSE-NG, CMake + vcpkg)", "loader": "SKSE64 + Address Library", "shared": [],
+ "next": ["Install Visual Studio 2022 (C++ desktop), CMake and vcpkg (set VCPKG_ROOT)",
+          "Check vcpkg-configuration.json against the CommonLibSSE-NG README (registry and baseline move)",
+          "cmake --preset release && cmake --build --preset release; copy the .dll to Data/SKSE/Plugins/",
+          "Check Documents/My Games/Skyrim Special Edition/SKSE/__ModName__.log"]}

@@ -1,0 +1,28 @@
+{
+  "SKSE plugin load": {
+    "prefix": "umskse",
+    "body": [
+      "SKSEPluginLoad(const SKSE::LoadInterface* skse) {",
+      "    SKSE::Init(skse);",
+      "    $0",
+      "    return true;",
+      "}"
+    ]
+  },
+  "Proxy DLL export forward": {
+    "prefix": "umforward",
+    "body": [
+      "#pragma comment(linker, \"/export:${1:DirectInput8Create}=${2:dinput8_orig}.${1}\")"
+    ]
+  },
+  "ReShade add-on event": {
+    "prefix": "umreshade",
+    "body": [
+      "static void on_${1:present}(reshade::api::command_queue *queue, reshade::api::swapchain *swapchain, const reshade::api::rect *, const reshade::api::rect *, uint32_t, const reshade::api::rect *)",
+      "{",
+      "    $0",
+      "}",
+      "// reshade::register_event<reshade::addon_event::${1}>(on_${1});"
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "observe": {
+    "prefix": "observe",
+    "body": [
+      "{\"cmd\":\"observe\"}"
+    ]
+  },
+  "sleep": {
+    "prefix": "sleep",
+    "body": [
+      "sleep ${1:500}"
+    ]
+  },
+  "test": {
+    "prefix": "test",
+    "body": [
+      "{\"cmd\":\"test\"}"
+    ]
+  },
+  "custom": {
+    "prefix": "cmd",
+    "body": [
+      "{\"cmd\":\"${1:name}\", \"${2:key}\": \"${3:value}\"}"
+    ]
+  }
+}

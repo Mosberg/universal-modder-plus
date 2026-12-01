@@ -1,0 +1,1 @@
+{{ModName}}: describe the mod here. Built with AI assistance (universal-modder-plus).

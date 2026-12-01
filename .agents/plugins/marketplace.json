@@ -1,0 +1,20 @@
+{
+  "name": "universal-modder-plus",
+  "interface": {
+    "displayName": "Universal Modder Plus"
+  },
+  "plugins": [
+    {
+      "name": "universal-modder-plus",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/Mosberg/universal-modder-plus.git"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

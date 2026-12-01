@@ -1,0 +1,12 @@
+{
+  "name": "universal-modder-plus",
+  "version": "0.2.0",
+  "type": "module",
+  "description": "OpenCode plugin for universal-modder-plus: exposes the ump CLI as a tool and registers the fal MCP server.",
+  "license": "MIT",
+  "repository": "https://github.com/Mosberg/universal-modder-plus",
+  "exports": "./index.ts",
+  "peerDependencies": {
+    "@opencode/plugin": "*"
+  }
+}

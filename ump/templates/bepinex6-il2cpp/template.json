@@ -1,0 +1,5 @@
+{"description": "BepInEx 6 (bleeding edge) plugin for a Unity IL2CPP game (GameAssembly.dll + global-metadata.dat)",
+ "loader": "BepInEx 6.0.0-be (Unity.IL2CPP)", "shared": ["AgentBridge.cs"],
+ "next": ["Run the game once with BepInEx 6 installed so it generates BepInEx/interop (slow, once)",
+          "Set GameDir in __ModName__.csproj, then dotnet build -c Release",
+          "Copy the dll to <game>/BepInEx/plugins/__ModName__/ and check BepInEx/LogOutput.log"]}

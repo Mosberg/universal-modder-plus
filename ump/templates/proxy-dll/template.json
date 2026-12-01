@@ -1,0 +1,4 @@
+{"description": "version.dll proxy for a native (C/C++) game with no loader: forwards the real exports, runs your code, MinHook ready", "loader": "none (proxy DLL)", "shared": [],
+ "next": ["cmake -B build -A x64 (Win32 for 32-bit games: the forwards then need SysWOW64, see src/exports.h), cmake --build build --config Release",
+          "Copy build/Release/version.dll next to the game exe (ask the user first; back up; never for games with anti-cheat)",
+          "Launch; check __ModName__.log next to the exe"]}

@@ -1,0 +1,4 @@
+displayName = {{ModName}}
+author = {{Author}}
+version = 0.1
+buildIgnore = *.csproj, *.user, obj\*, bin\*, .vs\*, MODLOG.md, .ump-mod, .gitignore

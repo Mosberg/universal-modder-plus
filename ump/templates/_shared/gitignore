@@ -1,0 +1,13 @@
+# build output
+bin/
+obj/
+build/
+out/
+.gradle/
+.vs/
+*.user
+# never commit secrets, decompiles or game files (um publish check, and the commit guard, look for these)
+.env
+.env.*
+!.env.example
+*decomp*/

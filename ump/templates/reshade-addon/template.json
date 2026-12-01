@@ -1,0 +1,4 @@
+{"description": "ReShade add-on with a Dear ImGui overlay panel (D3D9-12, Vulkan, OpenGL games)", "loader": "ReShade with add-on support", "shared": [],
+ "next": ["Clone the ReShade repo once (git clone https://github.com/crosire/reshade) at the tag matching the ReShade you install",
+          "cmake -B build -A x64 -DRESHADE_DIR=<path to reshade repo>  (Win32 build for 32-bit games), then cmake --build build --config Release",
+          "Copy build/Release/__ModName__.addon64 next to the game exe (and ReShade's dll); open the ReShade overlay (Home) > Add-ons"]}

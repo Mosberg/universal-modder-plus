@@ -1,0 +1,4 @@
+{"description": "UE4SS Lua mod for an Unreal Engine 4/5 game, with a file-drop command bridge", "loader": "UE4SS 3.x", "shared": [],
+ "next": ["Install UE4SS for this game (its release zip goes next to the game's Win64 exe)",
+          "Copy this folder to <game>/<Project>/Binaries/Win64/ue4ss/Mods/__ModName__/ (older UE4SS: .../Win64/Mods/)",
+          "Check UE4SS.log for '[__ModName__] loaded'; press F8 in game, or drop a command into bridge/in.txt"]}

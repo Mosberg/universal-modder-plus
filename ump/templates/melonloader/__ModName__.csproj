@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- MelonLoader mod. References come from the user's MelonLoader install, never copied into the repo. -->
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>{{ModName}}</AssemblyName>
+    <RootNamespace>{{ModName}}</RootNamespace>
+    <Version>0.1.0</Version>
+    <LangVersion>latest</LangVersion>
+    <GameDir>{{GameDir}}</GameDir>
+    <!-- net6 for IL2CPP games (MelonLoader/net6); Mono games use MelonLoader/net35 -->
+    <MelonDir>$(GameDir)\MelonLoader\net6</MelonDir>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('$(MelonDir)')">
+    <Reference Include="MelonLoader" HintPath="$(MelonDir)\MelonLoader.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(MelonDir)\0Harmony.dll" Private="false" />
+  </ItemGroup>
+  <ItemGroup Condition="Exists('$(GameDir)\MelonLoader\Il2CppAssemblies')">
+    <Reference Include="$(GameDir)\MelonLoader\Il2CppAssemblies\*.dll" Private="false" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,27 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Universal Modder: List Mod Templates",
+      "type": "shell",
+      "command": "${workspaceFolder}\\bin\\ump.cmd",
+      "args": ["mod", "templates"],
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "Universal Modder: Publish Check",
+      "type": "ump",
+      "args": ["publish", "check", "${workspaceFolder}"],
+      "problemMatcher": ["$ump-publish"],
+      "group": "test"
+    },
+    {
+      "label": "Universal Modder: Knowledge Base Check",
+      "type": "ump",
+      "args": ["kb", "check", "--index"],
+      "problemMatcher": ["$ump-kb-check"],
+      "group": "test"
+    }
+  ]
+}

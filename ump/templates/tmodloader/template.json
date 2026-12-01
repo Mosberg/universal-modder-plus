@@ -1,0 +1,4 @@
+{"description": "tModLoader mod (Terraria 1.4.4+)", "loader": "tModLoader (Steam, 1.4.4)", "shared": ["AgentBridge.cs"],
+ "next": ["Create it directly in Documents/My Games/Terraria/tModLoader/ModSources/ (use --dir)",
+          "In game: Workshop > Develop Mods > Build + Reload, or run the build from the tModLoader install",
+          "Check tModLoader-Logs/client.log; in game type /__mod_id__test in chat"]}
